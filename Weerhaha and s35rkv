@@ -1,0 +1,499 @@
+local ExecutionKey = "FREE_30d7aa0f823d257842c28bc0fce43d23"
+
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+
+-- =========================================================
+-- [ إنشاء الزر الدائري العائم للفتح والإغلاق ]
+-- =========================================================
+local ToggleBtn = Instance.new("TextButton", ScreenGui)
+ToggleBtn.Size = UDim2.new(0, 55, 0, 55)
+ToggleBtn.Position = UDim2.new(0, 20, 0.5, -27)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 255)
+ToggleBtn.Text = "⚙️"
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Font = Enum.Font.SourceSansBold
+ToggleBtn.TextSize = 24
+ToggleBtn.Active = true
+ToggleBtn.Draggable = true 
+
+local UICornerBtn = Instance.new("UICorner", ToggleBtn)
+UICornerBtn.CornerRadius = UDim.new(1, 0) 
+
+-- إطار القائمة الرئيسي
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 620, 0, 420)
+Main.Position = UDim2.new(0.5, -310, 0.5, -210)
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 15) 
+Main.BorderColor3 = Color3.fromRGB(0, 0, 255) 
+Main.BorderSizePixel = 2
+Main.Active = true
+Main.Draggable = true
+Main.Visible = false 
+
+-- وظيفة الفتح والإغلاق عند الضغط على الدائرة
+ToggleBtn.MouseButton1Click:Connect(function()
+    Main.Visible = not Main.Visible
+end)
+
+-- القائمة الجانبية (Sidebar)
+local Sidebar = Instance.new("Frame", Main)
+Sidebar.Size = UDim2.new(0, 170, 1, 0)
+Sidebar.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+Sidebar.BorderSizePixel = 0
+
+local UIList = Instance.new("UIListLayout", Sidebar)
+UIList.SortOrder = Enum.SortOrder.LayoutOrder
+
+-- حاوية الصفحات (Pages Container)
+local Container = Instance.new("Frame", Main)
+Container.Size = UDim2.new(1, -175, 1, -10)
+Container.Position = UDim2.new(0, 175, 0, 5)
+Container.BackgroundTransparency = 1
+
+local pages = {}
+
+local function createPage(name)
+    local page = Instance.new("ScrollingFrame", Container)
+    page.Size = UDim2.new(1, 0, 1, 0)
+    page.BackgroundTransparency = 1
+    page.BorderSizePixel = 0
+    page.Visible = false
+    page.ScrollBarThickness = 5
+    page.ScrollBarImageColor3 = Color3.fromRGB(0, 0, 255)
+    
+    local layout = Instance.new("UIListLayout", page)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Padding = UDim.new(0, 6)
+    
+    pages[name] = page
+    return page
+end
+
+-- إنشاء الصفحات (تم دمج الفودو مع التحولات، وعزل الجيم باس تماماً)
+local pMonsters1 = createPage("التحولات والأنمي")
+local pMonsters2 = createPage("وحوش الرعب والـ FE")
+local pGamepassMlm = createPage("قسم الجيم باس المعزول") -- صفحة الجيم باس المستقلة
+local pPower = createPage("القدرات والتخريب")
+local pCharacter = createPage("أدوات اللاعب والـ Hubs")
+local pCars = createPage("قائمة السيارات")
+
+local function showPage(name)
+    for k, v in pairs(pages) do v.Visible = false end
+    if pages[name] then pages[name].Visible = true end
+end
+
+local function createTabBtn(text, pageName, order)
+    local b = Instance.new("TextButton", Sidebar)
+    b.Text = text
+    b.Size = UDim2.new(1, 0, 0, 38)
+    b.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+    b.BorderSizePixel = 0
+    b.TextColor3 = Color3.fromRGB(0, 0, 255)
+    b.Font = Enum.Font.SourceSansBold
+    b.TextSize = 12
+    b.LayoutOrder = order
+
+    b.MouseButton1Click:Connect(function()
+        for _, btn in pairs(Sidebar:GetChildren()) do
+            if btn:IsA("TextButton") then 
+                btn.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+                btn.TextColor3 = Color3.fromRGB(0, 0, 255)
+            end
+        end
+        b.BackgroundColor3 = Color3.fromRGB(0, 0, 255)
+        b.TextColor3 = Color3.fromRGB(255, 255, 255)
+        showPage(pageName)
+    end)
+end
+
+-- توزيع الأزرار الجانبية بالترتيب الصحيح
+createTabBtn("التحولات والأنمي 👑", "التحولات والأنمي", 1)
+createTabBtn("وحوش الرعب والـ FE 👹", "وحوش الرعب والـ FE", 2)
+createTabBtn("قسم تخطي الجيم باس 🔓⚔️", "قسم الجيم باس المعزول", 3)
+createTabBtn("القدرات والتخريب ⚡", "القدرات والتخريب", 4)
+createTabBtn("تعديل اللاعب والـ Hubs ⚙️", "أدوات اللاعب والـ Hubs", 5)
+createTabBtn("قائمة السيارات المتطورة 🏎️", "قائمة السيارات", 6)
+
+local function createInputRow(page, labelText, placeholder, func)
+    local row = Instance.new("Frame", page)
+    row.Size = UDim2.new(1, -10, 0, 32)
+    row.BackgroundTransparency = 1
+    
+    local lbl = Instance.new("TextButton", row)
+    lbl.Size = UDim2.new(0, 140, 1, 0)
+    lbl.BackgroundColor3 = Color3.fromRGB(0, 0, 255)
+    lbl.Text = labelText
+    lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+    lbl.Font = Enum.Font.SourceSansBold
+    lbl.TextSize = 12
+    lbl.BorderSizePixel = 0
+    
+    local box = Instance.new("TextBox", row)
+    box.Size = UDim2.new(1, -150, 1, 0)
+    box.Position = UDim2.new(0, 150, 0, 0)
+    box.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    box.BorderColor3 = Color3.fromRGB(0, 0, 255)
+    box.Text = ""
+    box.PlaceholderText = placeholder
+    box.TextColor3 = Color3.fromRGB(255, 255, 255)
+    box.Font = Enum.Font.Code
+    box.TextSize = 11
+    
+    box.FocusLost:Connect(function(enterPressed)
+        if enterPressed and tonumber(box.Text) then
+            pcall(func, tonumber(box.Text))
+        end
+    end)
+end
+
+local function createActionBtn(page, text, func)
+    local b = Instance.new("TextButton", page)
+    b.Size = UDim2.new(1, -10, 0, 32)
+    b.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+    b.BorderColor3 = Color3.fromRGB(0, 0, 255)
+    b.BorderSizePixel = 1
+    b.Text = " >  " .. text
+    b.TextColor3 = Color3.fromRGB(220, 220, 220)
+    b.Font = Enum.Font.SourceSansBold
+    b.TextSize = 12
+    b.TextXAlignment = Enum.TextXAlignment.Left
+    
+    b.MouseEnter:Connect(function() b.BorderColor3 = Color3.fromRGB(0, 0, 255); b.TextColor3 = Color3.fromRGB(0, 0, 255) end)
+    b.MouseLeave:Connect(function() b.BorderColor3 = Color3.fromRGB(0, 0, 255); b.TextColor3 = Color3.fromRGB(220, 220, 220) end)
+    
+    b.MouseButton1Click:Connect(function() 
+        b.BackgroundColor3 = Color3.fromRGB(0, 0, 255); b.TextColor3 = Color3.fromRGB(0, 0, 0)
+        task.wait(0.1)
+        b.BackgroundColor3 = Color3.fromRGB(18, 18, 18); b.TextColor3 = Color3.fromRGB(0, 0, 255)
+        pcall(func) 
+    end)
+    return b
+end
+
+local function createWarningLabel(page)
+    local warn = Instance.new("TextLabel", page)
+    warn.Size = UDim2.new(1, -10, 0, 35)
+    warn.BackgroundColor3 = Color3.fromRGB(30, 30, 0)
+    warn.BorderColor3 = Color3.fromRGB(255, 200, 0)
+    warn.BorderSizePixel = 1
+    warn.Text = "⚠️ تنبيه: إذا لم يضبط معك السكربت، تأكد من تجربة الإثنين R6 و R15"
+    warn.TextColor3 = Color3.fromRGB(255, 215, 0)
+    warn.Font = Enum.Font.SourceSansBold
+    warn.TextSize = 12
+end
+
+-- ميزة إصلاح المشية وتثبيت السرعة تلقائياً
+local function fixWalkSpeed(speedValue)
+    local player = game.Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:WaitForChild("Humanoid")
+    
+    humanoid.WalkSpeed = speedValue
+    humanoid:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+        if humanoid.WalkSpeed ~= speedValue then
+            humanoid.WalkSpeed = speedValue
+        end
+    end)
+end
+
+local AxirianLoaded = false
+local AxirianSource = ""
+
+-- =========================================================
+-- [ القسم 1: التحولات والأنمي والشخصيات القوية ] (تم إضافة الفودو هنا)
+-- =========================================================
+createWarningLabel(pMonsters1)
+
+-- سكربت وحش الفودو الأسطوري (تم وضعه مع التحولات بناءً على طلبك)
+createActionBtn(pMonsters1, "وحش الفودو والتحكم باللاعبين (FE Voodoo) 🎭🔮", function() 
+    loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-FE-Voodoo-9432"))() 
+end)
+
+createActionBtn(pMonsters1, "تحول جليتشر الأسطوري (Axirian Glitcher) 🔮💥", function()
+    if not AxirianLoaded then
+        task.wait(1.5)
+        AxirianSource = game:HttpGet("https://rawscripts.net/raw/Universal-Script-Axirian-glitcher-by-theo-237832")
+        AxirianLoaded = true
+    end
+    loadstring(AxirianSource)()
+    fixWalkSpeed(32)
+end)
+
+createActionBtn(pMonsters1, "تحول القاتل والدراجة السريعة 🏍️🔪", function() loadstring(game:HttpGet("https://pastefy.app/9gxSdisY/raw"))() fixWalkSpeed(40) end)
+createActionBtn(pMonsters1, "سانس الملون المجنون (TXT Sans Crazy Rainbow Edition) 💀🌈", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-TXT-SANS-CRAZY-RAINBOW-EDITION-43282"))() fixWalkSpeed(25) end)
+createActionBtn(pMonsters1, "مدمر المجرات وجليتشر الكون (Nebula Star Glitcher) 🌌✨", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Nebula-Star-Glitcher-46143"))() fixWalkSpeed(30) end)
+createActionBtn(pMonsters1, "تحول بابا نويل الصغير (Lil Santa Sam) 🎄🎅", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Become-Lil-Santa-Sam-Universal-58379"))() end)
+createActionBtn(pMonsters1, "قالب التحولات الشامل (Morph Template) ⚡🔥", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Morph-Template-for-any-battleground-200982"))() end)
+createActionBtn(pMonsters1, "تحول غوجو V2 (Gojo V2) 👁️⚡", function() loadstring(game:HttpGet("https://pastefy.app/ibr9Vh52/raw"))() fixWalkSpeed(35) end)
+createActionBtn(pMonsters1, "تحول جودزيلا الصغير (يحتاج كيبورد) 🦖", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Become-Mini-Godzilla-Morph-need-keyboard-201532"))() end)
+createActionBtn(pMonsters1, "تحول العنكبوت المرعب (Spider Morph) 🕷️", function() loadstring(game:HttpGet("https://pastebin.com/raw/XNVWznPH"))() end)
+createActionBtn(pMonsters1, "تحول زيستر الإصدار الأول (Xester V1) 🎭⚡", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Xester-V1-46145"))() end)
+createActionBtn(pMonsters1, "تحول زيستر المطور (Xester) 🎭🃏 (R6 ONLY)", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-My-own-version-of-xester-R6-only-87183"))() end)
+createActionBtn(pMonsters1, "سكربت سبكتروم جليتشر (Spectrum Glitcher V2) 🔮", function() loadstring(game:HttpGet("https://gist.githubusercontent.com/Onlyscripts1/83ae1c8af7b6878dbe6d63aaee5a3cc5/raw/2eb7e94cbee00c933c85fadea8713879027652b1/Spectrum%2520Glitcher%2520V2%2520Remake"))() end)
+createActionBtn(pMonsters1, "سيف الكروسيبل الأسطوري (Crucible Sword R6) ⚔️", function() loadstring(game:HttpGet("https://rawscripts.net/raw/universal-script-Crusible-Sword-only-R6-87032"))() end)
+createActionBtn(pMonsters1, "تحول أدمن سيرفر (اضغط W على كيبورد دلتا) 🛠️👑", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Server-admin-74029"))() end)
+createActionBtn(pMonsters1, "جوجو ساتورو بكامل القوة (Gojo ClientSided) 👁️⚡", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Gojo-Clientsided-Script-217637"))() end)
+createActionBtn(pMonsters1, "ملك اللعنات سوكونا (Sukuna ClientSided) 👑🔥", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Sukuna-ClientSided-214488"))() end)
+createActionBtn(pMonsters1, "منجل الذل (The Humiliation Scythe) ⛓️💀", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Lost-Hope-Scythe-78166"))() end)
+createActionBtn(pMonsters1, "تحول باندورا المطور (Pandora FE) 👿🔥", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Pandora-Fe-55559"))() end)
+createActionBtn(pMonsters1, "تحول سونيك الأسطوري (Sonic.exe R15) 🌀🔥", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-FE-R15-Sonic-exe-63788"))() end)
+createActionBtn(pMonsters1, "تحول فلاش الخارق (The Flash Script) ⚡🏃", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-The-Flash-FE-11024"))() end)
+createActionBtn(pMonsters1, "تحول كي جي الأسطوري (KJ) 💥", function() loadstring(game:HttpGet("https://pastebin.com/raw/GCBxsqRs"))() end)
+createActionBtn(pMonsters1, "تحول وحش الوقت الزمني (Chrono Sentinel FE) ⏳⚡", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Chrono-Sentinel-Converted-54174"))() end)
+createActionBtn(pMonsters1, "تحول وحش الوقت المطور (Void Sentinel FE) 🌌🔮", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Void-Sentinel-207110"))() end)
+createActionBtn(pMonsters1, "ماهوراجا المدمر (Mahoraga R15) 🎡", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-mahoraga-r15-74508"))() end)
+createActionBtn(pMonsters1, "تحول وحش جيف القاتل (Jeff The Killer) 🔪👹", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Jeff-The-Killer-Morph-167763"))() end)
+createActionBtn(pMonsters1, "إندر (Ender) 🟣", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Ender"))() end)
+createActionBtn(pMonsters1, "تحول SCP-096 المرعب 💀", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-FE-SCP-096-36948"))() end)
+createActionBtn(pMonsters1, "تنين الخطايا الملعون 🐲", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/gitezgitgit/Sin-Dragon/refs/heads/main/Sin%20Dragon.lua.txt"))() end)
+createActionBtn(pMonsters1, "سكربت GONER الأسطوري 🔮", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Goner-47954"))() end)
+
+-- =========================================================
+-- [ القسم 2: وحوش الرعب وشخصيات الـ FE واللوردات ]
+-- =========================================================
+createWarningLabel(pMonsters2)
+
+createActionBtn(pMonsters2, "الروبوت الذكي الفتاك (Robot LUA) 🤖⚙️", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Robot-LUA-49167"))() end)
+createActionBtn(pMonsters2, "تحول وحش اليد العملاقة التدميرية ✋🔥", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/hand",true))() end)
+createActionBtn(pMonsters2, "شبح الجليتش الملعون (Ghost Glitcher) 👻🔥", function() loadstring(game:HttpGet("https://pastebin.com/raw/KPYbrH1C"))() end)
+createActionBtn(pMonsters2, "وحش الفويد هوس (FE Void Boss) 🌌💀", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-FE-Void-Boss-53777"))() end)
+createActionBtn(pMonsters2, "تحول غيست المرعب (Guest 666 FE) 👻💀 (R6 ONLY)", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-guest-666-131634"))() end)
+createActionBtn(pMonsters2, "سكربت كيل بوت المدمر (FE Killbot) 🤖🔥", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-FE-Killbot-14290"))() end)
+createActionBtn(pMonsters2, "ملك الموت المرعب (Grim Reaper FE) 💀⚔️", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Grim-Reaper-FE-Script"))() end)
+createActionBtn(pMonsters2, "لورد اللعنات الأسطوري (1x1x1x1 Lord) 😈🔥", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-1x1x1x1-lord-by-White-Hat-71150"))() end)
+createActionBtn(pMonsters2, "وحش الفويد المظلم (Void FE) 🌌", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Void-Monster-FE-6156"))() end)
+createActionBtn(pMonsters2, "جون دو المرعب النسخة الأصلية V1 👹", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Client-Replication-John-doe-up-by-gojohdkaisenkt-34198"))() end)
+createActionBtn(pMonsters2, "وحش Caducus الساقط الفتاك 👹", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-FE-Caducus-The-fallen-god-REQUIRES-REANIMATION-TO-WORK-47600"))() end)
+createActionBtn(pMonsters2, "وحش Vereus المدمر 👺", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Roblox-VEREUS-monster-script-3746"))() end)
+createActionBtn(pMonsters2, "وحش VIA كاملة (الكل في واحد) 👾", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Via-Monsters-Pack-All-in-One"))() end)
+createActionBtn(pMonsters2, "زومبي مرعب R6 🧟", function() loadstring(game:HttpGet("https://pastefy.app/JOWniO6o/raw"))() end)
+createActionBtn(pMonsters2, "الكيان الأسود الغامض 🌑", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-The-Black-Entity-FE")) end)
+
+-- =========================================================
+-- [ القسم 3: قسم تخطي الجيم باس المعزول لوحده تماماً ]
+-- =========================================================
+createActionBtn(pGamepassMlm, "سكربت ون تو جيم باس السلاح (GP Weapon Bypass) ⚔️", function() 
+    loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Weapon-Gamepass-Bypass"))() 
+end)
+createActionBtn(pGamepassMlm, "فتح الجيم باسات والمنتجات تلقائياً 🔓", function() 
+    loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Gamepass-Product-212343"))() 
+end)
+
+-- =========================================================
+-- [ القسم 4: القدرات وأدوات الطيران والتخريب ]
+-- =========================================================
+
+-- سكربت التخريب والـ Fling (weerhaha)
+createActionBtn(pPower, "سكربت التخريب والـ Fling (weerhaha) 🌀🔥", function() 
+    local originalScript = game:HttpGet("https://rawscripts.net/raw/Universal-Script-OG-TROLLFACE-FLING-FE-175043")
+    loadstring(originalScript)()
+    
+    task.spawn(function()
+        task.wait(0.3)
+        local coreGui = game:GetService("CoreGui")
+        for _, gui in pairs(coreGui:GetChildren()) do
+            if gui:IsA("ScreenGui") then
+                for _, obj in pairs(gui:GetDescendants()) do
+                    if obj:IsA("TextLabel") and obj.Text:find("TROLLFACE") then
+                        obj.RichText = true
+                        obj.Text = [[FE TROLLFACE <font color="rgb(255, 215, 0)">weerhaha</font>]]
+                    end
+                    if obj:IsA("TextLabel") and obj.Text:find("YT:") then
+                        obj.Visible = false
+                        obj.Text = ""
+                    end
+                end
+            end
+        end
+    end)
+end)
+
+createActionBtn(pPower, "تطير الاعبين v3 🚀🌪️", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-FE-Husk-236341"))() end)
+createActionBtn(pPower, "سكربت الميزات واليد العملاقة (Universal Script V2) ✋💥", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-GIANT-HAND-SCRIPT-V2-237326"))() end)
+createActionBtn(pPower, "ميزة نظرة غيست المرعبة (Gaze FE R15) 👀💀", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Gaze-Fe-R15-Guest-Mobile-and-PC-210161"))() end)
+createActionBtn(pPower, "أنيميشن غيست 1337 المتميز (FE Guest 1337) 🎬🔥", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-FE-Guest-1337-animation-script-215976"))() end)
+createActionBtn(pPower, "طيران لاعبين ٢ ⚔️🌪️", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-FE-Seraphic-Blade-Fling-No-key-40347"))() end)
+createActionBtn(pPower, "تفعيل الرفسة القاضية الحقيقية (THE REAL dropkick) 🦿💫", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-THE-REAL-dropkick-177199"))() end)
+createActionBtn(pPower, "تطيير اللاعبين بالبوكس Punch Fling 🥊💨", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/the-shinshila/Punch-fling/main/punch"))() end)
+createActionBtn(pPower, "سحب اللاعبين والتحكم باليد 🎮", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/GhostPlayer352/Test4/main/Bring%20Players"))() end)
+createActionBtn(pPower, "تطيير اللاعبين - نسخة 1 (Fling V1) 🌪️", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/00000000000000000000000000000000000/Fling/main/Script"))() end)
+createActionBtn(pPower, "تطيير السيرفر والمحيطين - نسخة 2 (Fling All) 💨", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Fling-All-Players-V2"))() end)
+createActionBtn(pPower, "طيران الذي لا يقهر (Flight of Invincible) 🚀", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-flight-of-the-Invincible-59729"))() end)
+createActionBtn(pPower, "تشغيل موسيقى كادوكوس (Caducus Song) 🎵", function() local s = Instance.new("Sound", game.Workspace); s.SoundId = "rbxassetid://9047055627"; s.Volume = 2; s:Play() end)
+createActionBtn(pPower, "سلاح القتل الجماعي اللانهائي (Mass Kill) 💥", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/DigitalityScripts/Roblox-Scripts/main/Loop%20Kill"))() end)
+createActionBtn(pPower, "مطرقة البان البصرية المتطورة (Visual Ban Hammer) 🔨⚡", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Ban-Hammer-Script-VISUAL-133452"))() end)
+createActionBtn(pPower, "سلاح كلاشينكوف AK-47 🔫", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/sinret/rbxscript.com-scripts-reuploads-/main/ak47", true))() end)
+createActionBtn(pPower, "روبكس مزيف (تعديل نصوص القوائم) 💰", function() for _,v in pairs(game.Players.LocalPlayer.PlayerGui:GetDescendants()) do if v:IsA("TextLabel") then v.Text="1,000,000,000" end end end)
+
+-- =========================================================
+-- [ القسم 5: تعديل خصائص اللاعب والـ Admin Hubs ]
+-- =========================================================
+createInputRow(pCharacter, "السرعة | Ws", "أدخل رقم السرعة", function(val) fixWalkSpeed(val) end)
+createInputRow(pCharacter, "القفز | Jump", "أدخل رقم القفز", function(val) game.Players.LocalPlayer.Character.Humanoid.JumpPower = val end)
+
+createActionBtn(pCharacter, "أداة تكبير وتصغير حجم اللاعب 📏‍♂️⚙️", function()
+    function giant(p, size)
+        local pchar = p.Character
+        if pchar then
+            local function scale(chr,scl)
+                for _,v in pairs(pchar:GetChildren()) do
+                    if v:IsA("Hat") then
+                        v:Clone()
+                        v.Parent = game.Lighting
+                    end
+                end
+                local Head = chr['Head']
+                local Torso = chr['Torso']
+                local LA = chr['Left Arm']
+                local RA = chr['Right Arm']
+                local LL = chr['Left Leg']
+                local RL = chr['Right Leg']
+                local HRP = chr['HumanoidRootPart']
+                task.wait(0.1)
+                Head.formFactor = 3
+                Torso.formFactor = 3
+                LA.formFactor = 3
+                RA.formFactor = 3
+                LL.formFactor = 3
+                RL.formFactor = 3
+                HRP.formFactor = 3
+                Head.Size = Vector3.new(scl * 2, scl, scl)
+                Torso.Size = Vector3.new(scl * 2, scl * 2, scl)
+                LA.Size = Vector3.new(scl, scl * 2, scl)
+                RA.Size = Vector3.new(scl, scl * 2, scl)
+                LL.Size = Vector3.new(scl, scl * 2, scl)
+                RL.Size = Vector3.new(scl, scl * 2, scl)
+                HRP.Size = Vector3.new(scl * 2, scl * 2, scl)
+                local Motor1 = Instance.new('Motor6D', Torso)
+                Motor1.Part0 = Torso
+                Motor1.Part1 = Head
+                Motor1.C0 = CFrame.new(0, 1 * scl, 0) * CFrame.Angles(-1.6, 0, 3.1)
+                Motor1.C1 = CFrame.new(0, -0.5 * scl, 0) * CFrame.Angles(-1.6, 0, 3.1)
+                Motor1.Name = "Neck"
+                local Motor2 = Instance.new('Motor6D', Torso)
+                Motor2.Part0 = Torso
+                Motor2.Part1 = LA
+                Motor2.C0 = CFrame.new(-1 * scl, 0.5 * scl, 0) * CFrame.Angles(0, -1.6, 0)
+                Motor2.C1 = CFrame.new(0.5 * scl, 0.5 * scl, 0) * CFrame.Angles(0, -1.6, 0)
+                Motor2.Name = "Left Shoulder"
+                local Motor3 = Instance.new('Motor6D', Torso)
+                MemoryPart0 = Torso
+                Motor3.Part1 = RA
+                Motor3.C0 = CFrame.new(1 * scl, 0.5 * scl, 0) * CFrame.Angles(0, 1.6, 0)
+                Motor3.C1 = CFrame.new(-0.5 * scl, 0.5 * scl, 0) * CFrame.Angles(0, 1.6, 0)
+                Motor3.Name = "Right Shoulder"
+                local Motor4 = Instance.new('Motor6D', Torso)
+                Motor4.Part0 = Torso
+                Motor4.Part1 = LL
+                Motor4.C0 = CFrame.new(-1 * scl, -1 * scl, 0) * CFrame.Angles(0, -1.6, 0)
+                Motor4.C1 = CFrame.new(-0.5 * scl, 1 * scl, 0) * CFrame.Angles(0, -1.6, 0)
+                Motor4.Name = "Left Hip"
+                local Motor5 = Instance.new('Motor6D', Torso)
+                Motor5.Part0 = Torso
+                Motor5.Part1 = RL
+                Motor5.C0 = CFrame.new(1 * scl, -1 * scl, 0) * CFrame.Angles(0, 1.6, 0)
+                Motor5.C1 = CFrame.new(0.5 * scl, 1 * scl, 0) * CFrame.Angles(0, 1.6, 0)
+                Motor5.Name = "Right Hip"
+                local Motor6 = Instance.new('Motor6D', HRP)
+                Motor6.Part0 = HRP
+                Motor6.Part1 = Torso
+                Motor6.C0 = CFrame.new(0, 0, 0) * CFrame.Angles(-1.6, 0, -3.1)
+                Motor6.C1 = CFrame.new(0, 0, 0) * CFrame.Angles(-1.6, 0, -3.1)
+            end
+            scale(pchar, size)
+            fixWalkSpeed(15 * size)
+            for _,v in pairs(game.Lighting:GetChildren()) do
+                if v:IsA("Hat") then
+                    v.Parent = pchar
+                end
+            end
+        end
+    end
+    local plr = game.Players.LocalPlayer
+    giant(plr,1)
+    local csize = 1
+    local sgui = Instance.new("ScreenGui", game.Players.LocalPlayer.PlayerGui)
+    local base = Instance.new("Frame", sgui)
+    base.BackgroundTransparency = 1
+    base.Size = UDim2.new(0, 110, 0, 200)
+    base.Position = UDim2.new(1, -120, 1, -180)
+    local indicator = Instance.new("TextLabel", base)
+    indicator.Size = UDim2.new(1, 0, 0, 25)
+    indicator.TextColor3 = Color3.new(1, 1, 1)
+    indicator.BackgroundTransparency = 0
+    indicator.FontSize = Enum.FontSize.Size18
+    indicator.Font = Enum.Font.SourceSans
+    indicator.Text = "Current Size: 1"
+    local PlusOne = Instance.new("TextButton", base)
+    PlusOne.BackgroundColor3 = Color3.new(214/255, 214/255, 214/255)
+    PlusOne.Position = UDim2.new(0, 0, 0, 40)
+    PlusOne.Size = UDim2.new(1, 0, 0.5, -50)
+    PlusOne.BorderSizePixel = 2
+    PlusOne.Font = Enum.Font.SourceSansBold
+    PlusOne.FontSize = Enum.FontSize.Size24
+    PlusOne.Text = "+.1 Size"
+    local MinusOne = Instance.new("TextButton", base)
+    MinusOne.BackgroundColor3 = Color3.new(214/255, 214/255, 214/255)
+    MinusOne.Position = UDim2.new(0, 0, 0.5, 10)
+    MinusOne.Size = UDim2.new(1, 0, 0.5, -50)
+    MinusOne.Text = "-.1 Size"
+    MinusOne.BorderSizePixel = 2
+    MinusOne.Font = Enum.Font.SourceSansBold
+    MinusOne.FontSize = Enum.FontSize.Size24
+    PlusOne.MouseButton1Down:connect(function()
+        csize = csize + .1
+        giant(plr, csize)
+        indicator.Text = "Current Size: "..tostring(csize)
+    end)
+    MinusOne.MouseButton1Down:connect(function()
+        csize = csize - .1
+        giant(plr, csize)
+        indicator.Text = "Current Size: "..tostring(csize)
+    end)
+end)
+
+createActionBtn(pCharacter, "سرعة الفلاش الخارقة (Flash 250) ⚡", function() fixWalkSpeed(250) end)
+createActionBtn(pCharacter, "أداة قفزة الطيران السريعة 🚀", function() local p=game.Players.LocalPlayer; local t=Instance.new("Tool", p.Backpack); t.Name="Fly Tool"; t.Activated:Connect(function() p.Character.HumanoidRootPart.Velocity=Vector3.new(0,150,0) end) end)
+createActionBtn(pCharacter, "إلغاء جاذبية الخريطة (تصفير الجاذبية) 🌌", function() workspace.Gravity = 0 end)
+createActionBtn(pCharacter, "إعادة الجاذبية الطبيعية 🌍", function() workspace.Gravity = 196.2 end)
+createActionBtn(pCharacter, "انتقال سريع (تيليبورت بالماوس) 📍", function() local p=game.Players.LocalPlayer; p:GetMouse().Button1Down:Connect(function() if p:GetMouse().Target then p.Character.HumanoidRootPart.CFrame=CFrame.new(p:GetMouse().Hit.p + Vector3.new(0,3,0)) end end) end)
+createActionBtn(pCharacter, "درون التجسس والاستكشاف 🛸", function() local d = Instance.new("Part", workspace); d.Name="Drone"; d.Position=game.Players.LocalPlayer.Character.HumanoidRootPart.Position + Vector3.new(0,5,0) end)
+createActionBtn(pCharacter, "حفظ الشيك بوينت الحالي 📍", function() checkpointPos = game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame end)
+createActionBtn(pCharacter, "انتقال إلى الشيك بوينت 🌀", function() if checkpointPos then game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = checkpointPos end end)
+
+createActionBtn(pCharacter, "هاك كادوكوس الإداري الشامل (Caducus Hub) 🛡️", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/CaducusHub/Caducus/main/Main.lua"))() end)
+createActionBtn(pCharacter, "فيرسس هاب المحترف (Versus Hub) 🔥", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/VersusHub/Versus-Hub/main/Versus%20Hub.lua"))() end)
+createActionBtn(pCharacter, "هاب بران الذكي والمميز (Pran Hub) ⚡", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/PranHub/Pran-Hub/main/Main.lua"))() end)
+createActionBtn(pCharacter, "مكتبة MM2 الكاملة 📚", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/xv3gasx/Murder-Mystery-2/refs/heads/main/Release.lua"))() end)
+createActionBtn(pCharacter, "سكربت التيوبر المشهور 🔥", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Lost-Hope-Scythe-78166"))() end)
+
+-- =========================================================
+-- [ القسم 6: قائمة السيارات المتطورة ]
+-- =========================================================
+createActionBtn(pCars, "تحول سيارة متطور - نسخة 1 🏎️", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Car-Transformation-v1"))() end)
+createActionBtn(pCars, "سيارة الفيلينج المجنونة (FE Silly Car V1) 🏎️🤪", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-FE-SILLY-CAR-V1-48227"))() end)
+
+local KeyLabel = Instance.new("TextLabel", Sidebar)
+KeyLabel.Size = UDim2.new(1, 0, 0, 25)
+KeyLabel.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+KeyLabel.Text = "المفتاح: " .. string.sub(ExecutionKey, 1, 12) .. "..."
+KeyLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+KeyLabel.Font = Enum.Font.Code
+KeyLabel.TextSize = 10
+KeyLabel.LayoutOrder = 98
+
+-- إعداد الصفحة الافتراضية للفتح
+showPage("التحولات والأنمي")
+Sidebar:GetChildren()[2].BackgroundColor3 = Color3.fromRGB(0, 0, 255)
+Sidebar:GetChildren()[2].TextColor3 = Color3.fromRGB(255, 255, 255)
+
+local CloseBtn = Instance.new("TextButton", Sidebar)
+CloseBtn.Text = "إغلاق وتدمير الواجهة"
+CloseBtn.Size = UDim2.new(1, 0, 0, 35)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(40, 0, 0)
+CloseBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+CloseBtn.Font = Enum.Font.SourceSansBold
+CloseBtn.TextSize = 12
+CloseBtn.BorderSizePixel = 0
+CloseBtn.LayoutOrder = 99
+CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
